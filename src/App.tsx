@@ -18,7 +18,7 @@ export default function App() {
       <div className="w-full max-w-4xl">
         {/* Game Title */}
         <h1 className="text-3xl md:text-4xl font-bold text-white text-center mb-3 drop-shadow-2xl">
-          ♠︎ War Card Game ♥︎
+          ♠︎ Card War ♥︎
         </h1>
 
         {/* Game Board - relative positioning for toast overlay */}

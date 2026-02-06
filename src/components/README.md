@@ -1,6 +1,6 @@
-# Card Game Components
+# Card War Components
 
-Komponenty UI dla gry karcianej "Wojna" (War).
+Komponenty UI dla gry karcianej Card War.
 
 ## Komponenty
 

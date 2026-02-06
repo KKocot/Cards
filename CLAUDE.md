@@ -16,7 +16,7 @@ No test runner configured yet.
 
 ## Architecture
 
-War card game (player vs NPC "Captain Blackjack") built with React 19 + Vite 7 + Tailwind CSS 4. No routing, no backend — single-page client-only app.
+Card War (player vs NPC "Captain Blackjack") built with React 19 + Vite 7 + Tailwind CSS 4. No routing, no backend — single-page client-only app.
 
 ### Game flow (state machine)
 
