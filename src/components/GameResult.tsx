@@ -12,7 +12,7 @@ interface GameResultProps {
 /**
  * Toast overlay component for game round results
  * - Displays result as centered absolute overlay
- * - Auto-hides after 2 seconds via use_game hook
+ * - Auto-hides after 2 seconds via useGame hook
  * - Color-coded: Green (player), Red (NPC), Yellow (draw)
  */
 const GameResultComponent = ({ result, game_status }: GameResultProps) => {

@@ -1,4 +1,4 @@
-import { use_game } from "@/hooks/use_game";
+import { useGame } from "@/hooks/useGame";
 import { PlayingCard } from "@/components/PlayingCard";
 import { CardDeck } from "@/components/CardDeck";
 import { GameButton } from "@/components/GameButton";
@@ -11,7 +11,7 @@ import { GameResult } from "@/components/GameResult";
  * Results displayed as toast overlay (no layout shift)
  */
 export default function App() {
-  const { state, start_game, player_draw_card, reset_game } = use_game();
+  const { state, start_game, player_draw_card, reset_game } = useGame();
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-green-900 via-green-800 to-emerald-900 flex items-center justify-center p-2">

@@ -19,7 +19,7 @@ const initial_state: GameState = {
 };
 
 /**
- * Return type for use_game hook
+ * Return type for useGame hook
  */
 interface UseGameReturn {
   state: GameState;
@@ -31,7 +31,7 @@ interface UseGameReturn {
 /**
  * Custom hook for managing War card game logic
  */
-export function use_game(): UseGameReturn {
+export function useGame(): UseGameReturn {
   const [state, set_state] = useState<GameState>(initial_state);
   const npc_timeout_ref = useRef<number | null>(null);
   const resolve_timeout_ref = useRef<number | null>(null);
@@ -198,7 +198,7 @@ export function use_game(): UseGameReturn {
         clearTimeout(npc_timeout_ref.current);
       }
     };
-  }, [state.game_status, handle_game_end]);
+  }, [state.game_status, state.npc_deck.length, handle_game_end]);
 
   /**
    * Auto-resolve round after both cards are drawn
