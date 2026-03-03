@@ -49,18 +49,20 @@ const CardDeckComponent = ({ count, label, clickable = false, on_click }: CardDe
             {/* Middle card */}
             <div className="absolute top-0.5 left-0.5 card-size bg-gradient-to-br from-blue-700 to-blue-900 rounded-lg border-2 border-white shadow-lg" />
             {/* Front card */}
-            <div className="absolute top-0 left-0 card-size bg-gradient-to-br from-blue-700 to-blue-900 rounded-lg border-2 border-white shadow-xl relative overflow-hidden">
-              {/* Pattern overlay */}
-              <div className="absolute inset-0 opacity-30">
-                <div className="grid grid-cols-4 grid-rows-6 h-full">
-                  {Array.from({ length: 24 }).map((_, i) => (
-                    <div key={i} className="border border-blue-400/20" />
-                  ))}
+            <div className="absolute top-0 left-0 card-size bg-gradient-to-br from-blue-700 to-blue-900 rounded-lg border-2 border-white shadow-xl overflow-hidden">
+              <div className="relative w-full h-full">
+                {/* Pattern overlay */}
+                <div className="absolute inset-0 opacity-30">
+                  <div className="grid grid-cols-4 grid-rows-6 h-full">
+                    {Array.from({ length: 24 }).map((_, i) => (
+                      <div key={i} className="border border-blue-400/20" />
+                    ))}
+                  </div>
                 </div>
-              </div>
-              {/* Center diamond pattern */}
-              <div className="absolute inset-0 flex items-center justify-center">
-                <div className="w-8 h-8 md:w-12 md:h-12 bg-blue-500/40 rotate-45 rounded-sm" />
+                {/* Center diamond pattern */}
+                <div className="absolute inset-0 flex items-center justify-center">
+                  <div className="w-8 h-8 md:w-12 md:h-12 bg-blue-500/40 rotate-45 rounded-sm" />
+                </div>
               </div>
             </div>
           </>

@@ -121,11 +121,19 @@ const HistoryPanelComponent = ({
   }, [is_open, on_close]);
 
   return (
-    <div
-      className={`fixed top-0 right-0 h-full w-64 md:w-72 z-40 bg-green-950/95 backdrop-blur-sm border-l border-green-700/50 flex flex-col transition-transform duration-300 ${is_open ? "translate-x-0" : "translate-x-full"}`}
-      role="complementary"
-      aria-label="Round history"
-    >
+    <>
+      {/* Backdrop overlay */}
+      <div
+        className={`fixed inset-0 z-30 bg-black/30 transition-opacity duration-300 ${is_open ? "opacity-100" : "opacity-0 pointer-events-none"}`}
+        onClick={on_close}
+        aria-hidden="true"
+      />
+
+      <div
+        className={`fixed top-0 right-0 h-full w-64 md:w-72 z-40 bg-green-950/95 backdrop-blur-sm border-l border-green-700/50 flex flex-col transition-transform duration-300 ${is_open ? "translate-x-0" : "translate-x-full"}`}
+        role="complementary"
+        aria-label="Round history"
+      >
       {/* Header */}
       <div className="flex items-center justify-between px-4 py-3 border-b border-green-700/50">
         <h2 className="text-white font-bold text-lg">History</h2>
@@ -164,6 +172,7 @@ const HistoryPanelComponent = ({
         )}
       </div>
     </div>
+    </>
   );
 };
 
