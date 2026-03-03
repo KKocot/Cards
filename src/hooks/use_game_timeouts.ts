@@ -5,10 +5,14 @@ import { useRef, useCallback } from "react";
  */
 type TimeoutKey = "npc" | "resolve" | "collect" | "result_clear" | "war";
 
-/**
- * Manages multiple named timeouts with refs for cleanup.
- * Provides set/clear per key and a clear_all for reset.
- */
+const TIMEOUT_KEYS: TimeoutKey[] = [
+  "npc",
+  "resolve",
+  "collect",
+  "result_clear",
+  "war",
+];
+
 export function useGameTimeouts() {
   const refs = useRef<Record<TimeoutKey, number | null>>({
     npc: null,
@@ -34,14 +38,6 @@ export function useGameTimeouts() {
       refs.current[key] = null;
     }
   }, []);
-
-  const TIMEOUT_KEYS: TimeoutKey[] = [
-    "npc",
-    "resolve",
-    "collect",
-    "result_clear",
-    "war",
-  ];
 
   const clear_all = useCallback(() => {
     for (const key of TIMEOUT_KEYS) {
