@@ -39,7 +39,7 @@ export default function App() {
         {/* Game Board - relative positioning for toast overlay */}
         <div className="relative bg-green-950/60 backdrop-blur-sm rounded-2xl shadow-2xl p-3 md:p-5 border-4 border-green-700/40">
           {/* Toast Result Overlay */}
-          {state.result && <GameResult result={state.result} game_status={state.game_status} />}
+          {state.result && <GameResult result={state.result} winner={state.result_winner} />}
           {/* NPC Area (Top) */}
           <div className="mb-3 pb-3 border-b-2 border-green-700/40">
             {/* NPC Header (Avatar + Name) top-left */}

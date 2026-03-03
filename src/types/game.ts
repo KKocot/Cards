@@ -61,6 +61,7 @@ export type GameState = {
   npc_won: Card[];
   draw_pile: Card[];
   result: string;
+  result_winner: ResolvedWinner | null;
   game_status: GameStatus;
   collecting_winner: RoundWinner;
   round_history: RoundHistoryEntry[];

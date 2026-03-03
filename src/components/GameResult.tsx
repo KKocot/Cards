@@ -1,13 +1,24 @@
 import { memo } from "react";
-import type { GameStatus } from "@/types/game";
+import type { RoundWinner } from "@/types/game";
 
 /**
  * Props for GameResult component
  */
 interface GameResultProps {
   result: string;
-  game_status: GameStatus;
+  winner: RoundWinner;
 }
+
+/**
+ * Color classes for each winner type
+ */
+const WINNER_COLORS = {
+  player: "text-green-400 bg-green-900/90 border-green-500/70",
+  npc: "text-red-400 bg-red-900/90 border-red-500/70",
+  draw: "text-yellow-400 bg-yellow-900/90 border-yellow-500/70",
+} as const;
+
+const DEFAULT_COLORS = "text-white bg-white/20 border-white/40";
 
 /**
  * Toast overlay component for game round results
@@ -15,43 +26,12 @@ interface GameResultProps {
  * - Auto-hides after 2 seconds via useGame hook
  * - Color-coded: Green (player), Red (NPC), Yellow (draw)
  */
-const GameResultComponent = ({ result, game_status }: GameResultProps) => {
+const GameResultComponent = ({ result, winner }: GameResultProps) => {
   if (!result) {
     return null;
   }
 
-  // Determine result color based on content and game status
-  const get_result_color = () => {
-    // Check game status first
-    if (game_status === "player_wins") {
-      return "text-green-400 bg-green-900/90 border-green-500/70";
-    }
-    if (game_status === "npc_wins") {
-      return "text-red-400 bg-red-900/90 border-red-500/70";
-    }
-
-    // Check result text for round outcomes
-    if (result.toLowerCase().includes("player wins")) {
-      return "text-green-400 bg-green-900/90 border-green-500/70";
-    }
-    if (
-      result.toLowerCase().includes("blackjack") ||
-      result.toLowerCase().includes("captain")
-    ) {
-      return "text-red-400 bg-red-900/90 border-red-500/70";
-    }
-    if (result.toLowerCase().includes("draw") || result.toLowerCase().includes("war")) {
-      return "text-yellow-400 bg-yellow-900/90 border-yellow-500/70";
-    }
-    if (result.toLowerCase().includes("tie")) {
-      return "text-gray-400 bg-gray-900/90 border-gray-500/70";
-    }
-
-    // Default neutral
-    return "text-white bg-white/20 border-white/40";
-  };
-
-  const color_classes = get_result_color();
+  const color_classes = winner ? WINNER_COLORS[winner] : DEFAULT_COLORS;
 
   return (
     <div
