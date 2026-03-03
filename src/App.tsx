@@ -1,8 +1,10 @@
+import { useState, useCallback } from "react";
 import { useGame } from "@/hooks/useGame";
 import { PlayingCard } from "@/components/PlayingCard";
 import { CardDeck } from "@/components/CardDeck";
 import { GameButton } from "@/components/GameButton";
 import { GameResult } from "@/components/GameResult";
+import { HistoryPanel } from "@/components/HistoryPanel";
 
 /**
  * Main War card game application
@@ -12,14 +14,27 @@ import { GameResult } from "@/components/GameResult";
  */
 export default function App() {
   const { state, start_game, player_draw_card, reset_game } = useGame();
+  const [is_history_open, set_is_history_open] = useState(false);
+  const handle_history_close = useCallback(() => set_is_history_open(false), []);
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-green-900 via-green-800 to-emerald-900 flex items-center justify-center p-2">
       <div className="w-full max-w-4xl">
         {/* Game Title */}
-        <h1 className="text-3xl md:text-4xl font-bold text-white text-center mb-3 drop-shadow-2xl">
-          ♠︎ Card War ♥︎
-        </h1>
+        <div className="flex items-center justify-center mb-3 relative">
+          <h1 className="text-3xl md:text-4xl font-bold text-white text-center drop-shadow-2xl">
+            ♠︎ Card War ♥︎
+          </h1>
+          <button
+            onClick={() => set_is_history_open(true)}
+            disabled={state.round_history.length === 0}
+            className="absolute right-0 px-2.5 py-1 text-xs font-semibold rounded-lg border border-green-600/50 bg-green-900/60 text-green-300 hover:bg-green-800/70 hover:text-white transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-green-900/60 disabled:hover:text-green-300"
+          >
+            {state.round_history.length > 0
+              ? `History (${state.round_history.length})`
+              : "History"}
+          </button>
+        </div>
 
         {/* Game Board - relative positioning for toast overlay */}
         <div className="relative bg-green-950/60 backdrop-blur-sm rounded-2xl shadow-2xl p-3 md:p-5 border-4 border-green-700/40">
@@ -147,6 +162,11 @@ export default function App() {
           </div>
         </div>
 
+        <HistoryPanel
+          history={state.round_history}
+          is_open={is_history_open}
+          on_close={handle_history_close}
+        />
       </div>
     </div>
   );
