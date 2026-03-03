@@ -21,24 +21,32 @@ Card War (player vs NPC "Captain Blackjack") built with React 19 + Vite 7 + Tail
 ### Game flow (state machine)
 
 ```
-idle -> player_turn -> npc_turn -> resolving -> collecting -> player_turn (loop)
-                                                           -> player_wins | npc_wins (end)
+idle -> player_turn -> npc_turn -> resolving ->
+  win/lose -> collecting -> player_turn (loop)
+  draw     -> collecting -> war -> player_turn (war round)
+                                -> player_wins | npc_wins (end)
 ```
 
-All game logic lives in `use_game` hook (`src/hooks/use_game.ts`). Turn transitions use `setTimeout` with refs for cleanup:
+All game logic lives in `useGame` hook (`src/hooks/useGame.ts`). Turn transitions use `setTimeout` with refs for cleanup:
 - NPC draws after 1.2s delay (simulated "thinking")
 - Round resolves after 0.5s (card comparison)
 - Card collecting animation runs 0.7s before state update
+- War state pauses 1s before next player_turn
 
-On draw (equal rank), cards go to `draw_pile` and are awarded to the next round winner.
+### Classic War rules
+
+- **Ace is highest** (rank 12). Card ranking: 2, 3, 4, ..., K, A.
+- **War on draw**: when both cards have equal rank, each player puts up to 3 face-down cards into the draw pile, then plays another round. Winner takes all cards from the draw pile. If draw again, war repeats recursively.
+- **Card recycling**: when a player's deck runs out, their won pile is shuffled and becomes their new deck. Game continues until one player has zero cards everywhere.
+- **Win condition**: a player loses when they have 0 cards in deck AND 0 cards in won pile (cannot play).
 
 ### Key files
 
 - `src/types/game.ts` — `Card`, `GameState`, `GameStatus`, `RoundWinner` types
 - `src/lib/deck.ts` — `create_deck()`, `shuffle_deck()` (Fisher-Yates)
-- `src/hooks/use_game.ts` — all game state + logic (the core of the app)
+- `src/hooks/useGame.ts` — all game state + logic (the core of the app)
 - `src/App.tsx` — layout: NPC area (top) / controls (center) / Player area (bottom)
-- `src/index.css` — custom CSS animations (flip, slide, collect, thinking dots)
+- `src/index.css` — custom CSS animations (flip, slide, collect, thinking dots, war pulse)
 
 ### Components (`src/components/`)
 
@@ -54,4 +62,4 @@ Barrel-exported via `index.ts`. All wrapped in `memo()`:
 
 ### Card data model
 
-`Card = { rank: number, value: string, suit: string }` where rank 0 = Ace (lowest), rank 12 = King (highest). Suits use Unicode symbols.
+`Card = { rank: number, value: string, suit: string }` where rank 0 = 2 (lowest), rank 12 = Ace (highest). Suits use Unicode symbols.
