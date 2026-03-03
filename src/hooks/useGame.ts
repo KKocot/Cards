@@ -1,5 +1,5 @@
-import { useState, useEffect, useRef, useCallback } from "react";
-import type { GameState } from "@/types/game";
+import { useState, useEffect, useRef } from "react";
+import type { Card, GameState } from "@/types/game";
 import { create_deck, shuffle_deck } from "@/lib/deck";
 
 /**
@@ -29,6 +29,30 @@ interface UseGameReturn {
 }
 
 /**
+ * Recycles won cards back into the deck when deck is empty.
+ * Returns new deck (shuffled won cards) and empty won pile.
+ */
+function recycle_deck(
+  deck: Card[],
+  won: Card[]
+): { deck: Card[]; won: Card[] } {
+  if (deck.length > 0) {
+    return { deck, won };
+  }
+  if (won.length === 0) {
+    return { deck: [], won: [] };
+  }
+  return { deck: shuffle_deck(won), won: [] };
+}
+
+/**
+ * Checks if a player is out of cards (cannot play).
+ */
+function is_out_of_cards(deck: Card[], won: Card[]): boolean {
+  return deck.length === 0 && won.length === 0;
+}
+
+/**
  * Custom hook for managing War card game logic
  */
 export function useGame(): UseGameReturn {
@@ -37,6 +61,7 @@ export function useGame(): UseGameReturn {
   const resolve_timeout_ref = useRef<number | null>(null);
   const collect_timeout_ref = useRef<number | null>(null);
   const result_clear_timeout_ref = useRef<number | null>(null);
+  const war_timeout_ref = useRef<number | null>(null);
 
   /**
    * Starts a new game by creating, shuffling and splitting the deck
@@ -77,60 +102,32 @@ export function useGame(): UseGameReturn {
       return;
     }
 
-    // Check if player has cards
-    if (state.player_deck.length === 0) {
-      handle_game_end();
-      return;
-    }
-
-    // Draw player's card
-    const player_deck_copy = [...state.player_deck];
-    const player_card = player_deck_copy.shift();
-
-    if (!player_card) {
-      handle_game_end();
-      return;
-    }
-
-    // Set player card and change to NPC turn
-    set_state((prev) => ({
-      ...prev,
-      player_deck: player_deck_copy,
-      player_card,
-      game_status: "npc_turn",
-      result: "",
-    }));
-  };
-
-  /**
-   * Handles end game logic
-   */
-  const handle_game_end = useCallback(() => {
     set_state((prev) => {
-      const player_total = prev.player_deck.length + prev.player_won.length;
-      const npc_total = prev.npc_deck.length + prev.npc_won.length;
+      // Try recycling if deck empty
+      const recycled = recycle_deck(prev.player_deck, prev.player_won);
 
-      if (player_total > npc_total) {
-        return {
-          ...prev,
-          game_status: "player_wins",
-          result: "Player wins the game!",
-        };
-      } else if (npc_total > player_total) {
+      if (recycled.deck.length === 0) {
+        // Player has no cards at all — NPC wins
         return {
           ...prev,
           game_status: "npc_wins",
-          result: "NPC wins the game!",
-        };
-      } else {
-        return {
-          ...prev,
-          game_status: "idle",
-          result: "It's a tie!",
+          result: "Captain Blackjack wins the game!",
         };
       }
+
+      const deck_copy = [...recycled.deck];
+      const player_card = deck_copy.shift()!;
+
+      return {
+        ...prev,
+        player_deck: deck_copy,
+        player_won: recycled.won,
+        player_card,
+        game_status: "npc_turn",
+        result: "",
+      };
     });
-  }, []);
+  };
 
   /**
    * Resets the game to initial state
@@ -149,6 +146,9 @@ export function useGame(): UseGameReturn {
     if (result_clear_timeout_ref.current) {
       clearTimeout(result_clear_timeout_ref.current);
     }
+    if (war_timeout_ref.current) {
+      clearTimeout(war_timeout_ref.current);
+    }
     set_state(initial_state);
   };
 
@@ -156,92 +156,84 @@ export function useGame(): UseGameReturn {
    * Auto-handle NPC turn
    */
   useEffect(() => {
-    // NPC turn - draw card after delay
-    if (state.game_status === "npc_turn") {
-      // Check deck length inside effect
-      if (state.npc_deck.length === 0) {
-        handle_game_end();
-        return;
-      }
+    if (state.game_status !== "npc_turn") return;
 
-      npc_timeout_ref.current = window.setTimeout(() => {
-        set_state((prev) => {
-          // Double-check inside setter
-          if (prev.npc_deck.length === 0) {
-            handle_game_end();
-            return prev;
-          }
+    npc_timeout_ref.current = window.setTimeout(() => {
+      set_state((prev) => {
+        // Try recycling if deck empty
+        const recycled = recycle_deck(prev.npc_deck, prev.npc_won);
 
-          // Draw NPC card
-          const npc_deck_copy = [...prev.npc_deck];
-          const npc_card = npc_deck_copy.shift();
-
-          if (!npc_card) {
-            handle_game_end();
-            return prev;
-          }
-
-          // Set NPC card and change to resolving
+        if (recycled.deck.length === 0) {
+          // NPC has no cards — player wins
           return {
             ...prev,
-            npc_deck: npc_deck_copy,
-            npc_card,
-            game_status: "resolving",
+            game_status: "player_wins",
+            result: "Player wins the game!",
           };
-        });
-      }, 1200); // NPC "thinks" for 1.2s
-    }
+        }
 
-    // Cleanup timeout
+        const deck_copy = [...recycled.deck];
+        const npc_card = deck_copy.shift()!;
+
+        return {
+          ...prev,
+          npc_deck: deck_copy,
+          npc_won: recycled.won,
+          npc_card,
+          game_status: "resolving",
+        };
+      });
+    }, 1200);
+
     return () => {
       if (npc_timeout_ref.current) {
         clearTimeout(npc_timeout_ref.current);
       }
     };
-  }, [state.game_status, state.npc_deck.length, handle_game_end]);
+  }, [state.game_status]);
 
   /**
    * Auto-resolve round after both cards are drawn
    */
   useEffect(() => {
-    // Resolving - compare cards and determine winner
-    if (state.game_status === "resolving" && state.player_card && state.npc_card) {
-      resolve_timeout_ref.current = window.setTimeout(() => {
-        const player_card = state.player_card;
-        const npc_card = state.npc_card;
+    if (
+      state.game_status !== "resolving" ||
+      !state.player_card ||
+      !state.npc_card
+    )
+      return;
 
-        // TypeScript knows these are not null here due to guard above
-        if (!player_card || !npc_card) return;
+    resolve_timeout_ref.current = window.setTimeout(() => {
+      const player_card = state.player_card;
+      const npc_card = state.npc_card;
 
-        if (player_card.rank > npc_card.rank) {
-          // Player wins round - start collecting animation
-          set_state((prev) => ({
-            ...prev,
-            result: "Player wins this round!",
-            game_status: "collecting",
-            collecting_winner: "player",
-          }));
-        } else if (player_card.rank < npc_card.rank) {
-          // NPC wins round - start collecting animation
-          set_state((prev) => ({
-            ...prev,
-            result: "Captain Blackjack wins this round!",
-            game_status: "collecting",
-            collecting_winner: "npc",
-          }));
-        } else {
-          // Draw - start collecting animation to draw pile
-          set_state((prev) => ({
-            ...prev,
-            result: "Draw! War continues...",
-            game_status: "collecting",
-            collecting_winner: "draw",
-          }));
-        }
-      }, 500); // Short pause to show both cards
-    }
+      if (!player_card || !npc_card) return;
 
-    // Cleanup timeout
+      if (player_card.rank > npc_card.rank) {
+        set_state((prev) => ({
+          ...prev,
+          result: "Player wins this round!",
+          game_status: "collecting",
+          collecting_winner: "player",
+        }));
+      } else if (player_card.rank < npc_card.rank) {
+        set_state((prev) => ({
+          ...prev,
+          result: "Captain Blackjack wins this round!",
+          game_status: "collecting",
+          collecting_winner: "npc",
+        }));
+      } else {
+        // Draw — trigger War!
+        set_state((prev) => ({
+          ...prev,
+          result: "WAR!",
+          game_status: "collecting",
+          collecting_winner: "draw",
+        }));
+      }
+    }, 500);
+
     return () => {
       if (resolve_timeout_ref.current) {
         clearTimeout(resolve_timeout_ref.current);
@@ -253,107 +245,216 @@ export function useGame(): UseGameReturn {
    * Handle collecting cards animation and then update state
    */
   useEffect(() => {
-    if (state.game_status === "collecting" && state.player_card && state.npc_card) {
-      collect_timeout_ref.current = window.setTimeout(() => {
-        const player_card = state.player_card;
-        const npc_card = state.npc_card;
+    if (
+      state.game_status !== "collecting" ||
+      !state.player_card ||
+      !state.npc_card
+    )
+      return;
 
-        if (!player_card || !npc_card) return;
+    collect_timeout_ref.current = window.setTimeout(() => {
+      const player_card = state.player_card;
+      const npc_card = state.npc_card;
 
-        if (state.collecting_winner === "player") {
-          // Player wins - add cards to player pile
-          set_state((prev) => {
-            const player_won_copy = [
-              ...prev.player_won,
-              player_card,
-              npc_card,
-              ...prev.draw_pile,
-            ];
+      if (!player_card || !npc_card) return;
 
-            const can_continue = prev.player_deck.length > 0 && prev.npc_deck.length > 0;
+      if (state.collecting_winner === "player") {
+        set_state((prev) => {
+          const player_won_copy = [
+            ...prev.player_won,
+            player_card,
+            npc_card,
+            ...prev.draw_pile,
+          ];
 
+          // Check if NPC can continue (after recycling)
+          const npc_can_play = !is_out_of_cards(prev.npc_deck, prev.npc_won);
+          // Player just won cards so they can definitely play
+          const game_continues = npc_can_play;
+
+          return {
+            ...prev,
+            player_card: null,
+            npc_card: null,
+            player_won: player_won_copy,
+            draw_pile: [],
+            game_status: game_continues ? "player_turn" : "player_wins",
+            collecting_winner: null,
+          };
+        });
+      } else if (state.collecting_winner === "npc") {
+        set_state((prev) => {
+          const npc_won_copy = [
+            ...prev.npc_won,
+            player_card,
+            npc_card,
+            ...prev.draw_pile,
+          ];
+
+          // Check if player can continue (after recycling)
+          const player_can_play = !is_out_of_cards(
+            prev.player_deck,
+            prev.player_won
+          );
+          // NPC just won cards so they can definitely play
+          const game_continues = player_can_play;
+
+          return {
+            ...prev,
+            player_card: null,
+            npc_card: null,
+            npc_won: npc_won_copy,
+            draw_pile: [],
+            game_status: game_continues ? "player_turn" : "npc_wins",
+            collecting_winner: null,
+          };
+        });
+      } else if (state.collecting_winner === "draw") {
+        // War! Both cards go to draw pile, then each player adds face-down cards
+        set_state((prev) => {
+          const new_draw_pile = [...prev.draw_pile, player_card, npc_card];
+
+          // Recycle decks if needed before adding war cards
+          let p_recycled = recycle_deck(prev.player_deck, prev.player_won);
+          let n_recycled = recycle_deck(prev.npc_deck, prev.npc_won);
+
+          // Check if either player is out of cards for war
+          if (p_recycled.deck.length === 0) {
             return {
               ...prev,
               player_card: null,
               npc_card: null,
-              player_won: player_won_copy,
-              draw_pile: [],
-              game_status: can_continue ? "player_turn" : "player_wins",
+              draw_pile: new_draw_pile,
+              game_status: "npc_wins",
+              result: "Player has no cards for war! Captain Blackjack wins!",
               collecting_winner: null,
             };
-          });
-        } else if (state.collecting_winner === "npc") {
-          // NPC wins - add cards to npc pile
-          set_state((prev) => {
-            const npc_won_copy = [
-              ...prev.npc_won,
-              player_card,
-              npc_card,
-              ...prev.draw_pile,
-            ];
+          }
 
-            const can_continue = prev.player_deck.length > 0 && prev.npc_deck.length > 0;
-
+          if (n_recycled.deck.length === 0) {
             return {
               ...prev,
               player_card: null,
               npc_card: null,
-              npc_won: npc_won_copy,
-              draw_pile: [],
-              game_status: can_continue ? "player_turn" : "npc_wins",
+              draw_pile: new_draw_pile,
+              game_status: "player_wins",
+              result: "Captain Blackjack has no cards for war! Player wins!",
               collecting_winner: null,
             };
-          });
-        } else if (state.collecting_winner === "draw") {
-          // Draw - add cards to draw pile
-          set_state((prev) => {
-            const draw_pile_copy = [
-              ...prev.draw_pile,
-              player_card,
-              npc_card,
-            ];
+          }
 
-            const can_continue = prev.player_deck.length > 0 && prev.npc_deck.length > 0;
+          // Each player puts up to 3 face-down cards
+          const p_face_down_count = Math.min(3, p_recycled.deck.length);
+          const n_face_down_count = Math.min(3, n_recycled.deck.length);
 
-            if (!can_continue) {
-              handle_game_end();
-              return {
-                ...prev,
-                player_card: null,
-                npc_card: null,
-                draw_pile: draw_pile_copy,
-                result: "Draw! No cards left for war...",
-                game_status: "idle",
-                collecting_winner: null,
-              };
-            }
+          let p_deck = [...p_recycled.deck];
+          let n_deck = [...n_recycled.deck];
 
-            return {
-              ...prev,
-              player_card: null,
-              npc_card: null,
-              draw_pile: draw_pile_copy,
-              game_status: "player_turn",
-              collecting_winner: null,
-            };
-          });
-        }
-      }, 700); // Wait for animation to complete (600ms animation + 100ms buffer)
-    }
+          const p_war_cards = p_deck.splice(0, p_face_down_count);
+          const n_war_cards = n_deck.splice(0, n_face_down_count);
 
-    // Cleanup timeout
+          // If player ran out of deck cards during war, try recycling again
+          if (p_deck.length === 0) {
+            const re = recycle_deck(p_deck, p_recycled.won);
+            p_deck = re.deck;
+            p_recycled = { deck: p_deck, won: re.won };
+          }
+
+          if (n_deck.length === 0) {
+            const re = recycle_deck(n_deck, n_recycled.won);
+            n_deck = re.deck;
+            n_recycled = { deck: n_deck, won: re.won };
+          }
+
+          const war_draw_pile = [
+            ...new_draw_pile,
+            ...p_war_cards,
+            ...n_war_cards,
+          ];
+
+          return {
+            ...prev,
+            player_card: null,
+            npc_card: null,
+            player_deck: p_deck,
+            npc_deck: n_deck,
+            player_won: p_recycled.won,
+            npc_won: n_recycled.won,
+            draw_pile: war_draw_pile,
+            game_status: "war",
+            collecting_winner: null,
+          };
+        });
+      }
+    }, 700);
+
     return () => {
       if (collect_timeout_ref.current) {
         clearTimeout(collect_timeout_ref.current);
       }
     };
-  }, [state.game_status, state.player_card, state.npc_card, state.collecting_winner, handle_game_end]);
+  }, [
+    state.game_status,
+    state.player_card,
+    state.npc_card,
+    state.collecting_winner,
+  ]);
+
+  /**
+   * War state — after a short delay, transition to player_turn for the deciding round
+   */
+  useEffect(() => {
+    if (state.game_status !== "war") return;
+
+    war_timeout_ref.current = window.setTimeout(() => {
+      set_state((prev) => {
+        // Check if either player can still play
+        const p_recycled = recycle_deck(prev.player_deck, prev.player_won);
+        const n_recycled = recycle_deck(prev.npc_deck, prev.npc_won);
+
+        if (p_recycled.deck.length === 0) {
+          return {
+            ...prev,
+            game_status: "npc_wins",
+            result: "Player has no cards left! Captain Blackjack wins!",
+          };
+        }
+
+        if (n_recycled.deck.length === 0) {
+          return {
+            ...prev,
+            game_status: "player_wins",
+            result: "Captain Blackjack has no cards left! Player wins!",
+          };
+        }
+
+        return {
+          ...prev,
+          player_deck: p_recycled.deck,
+          player_won: p_recycled.won,
+          npc_deck: n_recycled.deck,
+          npc_won: n_recycled.won,
+          game_status: "player_turn",
+        };
+      });
+    }, 1000);
+
+    return () => {
+      if (war_timeout_ref.current) {
+        clearTimeout(war_timeout_ref.current);
+      }
+    };
+  }, [state.game_status]);
 
   /**
    * Auto-clear result message after 2 seconds
    */
   useEffect(() => {
-    if (state.result && state.game_status !== "player_wins" && state.game_status !== "npc_wins") {
+    if (
+      state.result &&
+      state.game_status !== "player_wins" &&
+      state.game_status !== "npc_wins"
+    ) {
       result_clear_timeout_ref.current = window.setTimeout(() => {
         set_state((prev) => ({
           ...prev,
@@ -362,7 +463,6 @@ export function useGame(): UseGameReturn {
       }, 2000);
     }
 
-    // Cleanup timeout
     return () => {
       if (result_clear_timeout_ref.current) {
         clearTimeout(result_clear_timeout_ref.current);

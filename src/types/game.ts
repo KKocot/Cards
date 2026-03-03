@@ -23,6 +23,7 @@ export type GameStatus =
   | "npc_turn"
   | "resolving"
   | "collecting"
+  | "war"
   | "player_wins"
   | "npc_wins";
 
