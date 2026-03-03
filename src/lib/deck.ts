@@ -4,7 +4,6 @@ import type { Card } from "@/types/game";
  * Card values in ascending rank order
  */
 export const CARD_VALUES = [
-  "A",
   "2",
   "3",
   "4",
@@ -17,6 +16,7 @@ export const CARD_VALUES = [
   "J",
   "Q",
   "K",
+  "A",
 ] as const;
 
 /**
