@@ -104,11 +104,9 @@ export default function App() {
                   on_click={player_draw_card}
                 />
                 {/* Player Turn Hint */}
-                {state.game_status === "player_turn" && (
-                  <p className="text-green-300 text-xs animate-pulse text-center mt-1">
-                    Click to draw!
-                  </p>
-                )}
+                <p className={`text-green-300 text-xs text-center mt-1 h-4 ${state.game_status === "player_turn" ? "animate-pulse visible" : "invisible"}`}>
+                  Click to draw!
+                </p>
               </div>
 
               {/* Player Card on Table */}
