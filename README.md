@@ -3,6 +3,7 @@
 Classic card game "War" — player vs NPC (Captain Blackjack). Built with React 19, TypeScript, Vite 7 and Tailwind CSS 4.
 
 **Live:** [cardwar.bard-dev.com](https://cardwar.bard-dev.com)
+**Repo:** [github.com/KKocot/Cards](https://github.com/KKocot/Cards)
 
 ## Rules
 
