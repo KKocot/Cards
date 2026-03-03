@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import type { Card, GameState } from "@/types/game";
 import { create_deck, shuffle_deck } from "@/lib/deck";
+import { create_history_entry } from "@/lib/history";
 
 /**
  * Initial game state
@@ -16,6 +17,7 @@ const initial_state: GameState = {
   result: "",
   game_status: "idle",
   collecting_winner: null,
+  round_history: [],
 };
 
 /**
@@ -86,6 +88,7 @@ export function useGame(): UseGameReturn {
       result: "",
       game_status: "player_turn",
       collecting_winner: null,
+      round_history: [],
     });
   };
 
@@ -215,6 +218,10 @@ export function useGame(): UseGameReturn {
           result: "Player wins this round!",
           game_status: "collecting",
           collecting_winner: "player",
+          round_history: [
+            ...prev.round_history,
+            create_history_entry(prev.round_history, player_card, npc_card, "player", prev.draw_pile.length),
+          ],
         }));
       } else if (player_card.rank < npc_card.rank) {
         set_state((prev) => ({
@@ -222,14 +229,21 @@ export function useGame(): UseGameReturn {
           result: "Captain Blackjack wins this round!",
           game_status: "collecting",
           collecting_winner: "npc",
+          round_history: [
+            ...prev.round_history,
+            create_history_entry(prev.round_history, player_card, npc_card, "npc", prev.draw_pile.length),
+          ],
         }));
       } else {
-        // Draw — trigger War!
         set_state((prev) => ({
           ...prev,
           result: "WAR!",
           game_status: "collecting",
           collecting_winner: "draw",
+          round_history: [
+            ...prev.round_history,
+            create_history_entry(prev.round_history, player_card, npc_card, "draw", prev.draw_pile.length),
+          ],
         }));
       }
     }, 500);
