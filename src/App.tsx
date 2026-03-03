@@ -36,14 +36,12 @@ export default function App() {
                 <h2 className="text-base md:text-lg font-bold text-white leading-tight">
                   Captain Blackjack
                 </h2>
-                {state.game_status === "npc_turn" && (
-                  <div className="flex items-center gap-0.5">
-                    <span className="text-yellow-400 text-xs">Thinking</span>
-                    <span className="text-yellow-400 text-sm animate-thinking-dots" style={{ animationDelay: "0s" }}>.</span>
-                    <span className="text-yellow-400 text-sm animate-thinking-dots" style={{ animationDelay: "0.2s" }}>.</span>
-                    <span className="text-yellow-400 text-sm animate-thinking-dots" style={{ animationDelay: "0.4s" }}>.</span>
-                  </div>
-                )}
+                <div className={`flex items-center gap-0.5 h-4 ${state.game_status === "npc_turn" ? "visible" : "invisible"}`}>
+                  <span className="text-yellow-400 text-xs">Thinking</span>
+                  <span className="text-yellow-400 text-sm animate-thinking-dots" style={{ animationDelay: "0s" }}>.</span>
+                  <span className="text-yellow-400 text-sm animate-thinking-dots" style={{ animationDelay: "0.2s" }}>.</span>
+                  <span className="text-yellow-400 text-sm animate-thinking-dots" style={{ animationDelay: "0.4s" }}>.</span>
+                </div>
               </div>
             </div>
 
