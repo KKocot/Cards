@@ -166,3 +166,19 @@ html, body, #root {
 .animate-toast-in {
   animation: toast-in 0.3s ease-out;
 }
+
+@keyframes war-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 15px rgba(239, 68, 68, 0.4);
+    border-color: rgba(239, 68, 68, 0.7);
+  }
+  50% {
+    box-shadow: 0 0 35px rgba(239, 68, 68, 0.8);
+    border-color: rgba(239, 68, 68, 1);
+  }
+}
+
+.animate-war-pulse {
+  animation: war-pulse 1s ease-in-out infinite;
+}

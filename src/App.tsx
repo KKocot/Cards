@@ -66,15 +66,22 @@ export default function App() {
             </div>
           </div>
 
-          {/* Center Area - Draw Pile Indicator only (minimal height, no layout shift) */}
+          {/* Center Area - Draw Pile / War Indicator */}
           <div className="my-2 md:my-3 flex items-center justify-center min-h-[2.5rem]">
-            {/* Draw Pile Indicator */}
-            {state.draw_pile.length > 0 && (
-              <div className="inline-block px-3 py-1.5 md:px-4 md:py-2 bg-yellow-900/40 border-2 border-yellow-500/50 rounded-lg">
-                <p className="text-yellow-400 font-bold text-xs md:text-sm">
-                  ⚔️ WAR! Draw Pile: {state.draw_pile.length} cards
+            {state.game_status === "war" ? (
+              <div className="inline-block px-4 py-2 md:px-6 md:py-3 bg-red-900/60 border-2 border-red-500/70 rounded-xl animate-war-pulse">
+                <p className="text-red-300 font-bold text-sm md:text-lg tracking-wider">
+                  WAR! {state.draw_pile.length} cards at stake
                 </p>
               </div>
+            ) : (
+              state.draw_pile.length > 0 && (
+                <div className="inline-block px-3 py-1.5 md:px-4 md:py-2 bg-yellow-900/40 border-2 border-yellow-500/50 rounded-lg">
+                  <p className="text-yellow-400 font-bold text-xs md:text-sm">
+                    Draw Pile: {state.draw_pile.length} cards
+                  </p>
+                </div>
+              )
             )}
           </div>
 
