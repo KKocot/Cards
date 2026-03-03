@@ -28,9 +28,26 @@ export type GameStatus =
   | "npc_wins";
 
 /**
+ * Who won the round (resolved, non-null values only)
+ */
+export type ResolvedWinner = "player" | "npc" | "draw";
+
+/**
  * Who won the round (for collecting animation)
  */
-export type RoundWinner = "player" | "npc" | "draw" | null;
+export type RoundWinner = ResolvedWinner | null;
+
+/**
+ * Single round history entry for tracking game progression
+ */
+export type RoundHistoryEntry = {
+  round_number: number;
+  player_card: Card;
+  npc_card: Card;
+  winner: ResolvedWinner;
+  is_war: boolean;
+  cards_won: number;
+};
 
 /**
  * Complete game state
@@ -46,4 +63,5 @@ export type GameState = {
   result: string;
   game_status: GameStatus;
   collecting_winner: RoundWinner;
+  round_history: RoundHistoryEntry[];
 };
