@@ -123,7 +123,7 @@ export default function App() {
             </div>
 
             {/* Action Buttons (under player area) */}
-            <div className="mt-3 flex flex-wrap gap-2 md:gap-3 justify-center">
+            <div className="mt-3 flex flex-wrap gap-2 md:gap-3 justify-center min-h-[3.5rem]">
               {state.game_status === "idle" && (
                 <GameButton onClick={start_game} variant="primary">
                   Start New Game
