@@ -8,7 +8,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 npm run dev          # Dev server (Vite)
 npm run build        # TypeScript check + Vite build
 npm run lint         # ESLint
-npm run type-check   # tsc --noEmit
+npm run type-check   # tsc -b
 npm run preview      # Preview production build
 ```
 
@@ -16,7 +16,7 @@ No test runner configured yet.
 
 ## Architecture
 
-Card War (player vs NPC "Captain Blackjack") built with React 19 + Vite 7 + Tailwind CSS 4. No routing, no backend — single-page client-only app.
+Card War (player vs NPC "Captain Blackjack") built with React 19 + Vite 8 + Tailwind CSS 4. No routing, no backend — single-page client-only app.
 
 ### Game flow (state machine)
 
